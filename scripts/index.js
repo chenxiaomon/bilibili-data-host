@@ -5,7 +5,7 @@ const https = require('https');
 const axios = require('axios');
 
 // Configuration
-const TARGET_KEYWORD = 'github';
+const TARGET_KEYWORD = '三国';
 const TARGET_COUNT = 100;
 const DATA_DIR = path.resolve(__dirname, '../dist');
 const IMAGES_DIR = path.join(DATA_DIR, 'images');
@@ -240,14 +240,34 @@ async function downloadImage(url, filepath) {
     }
 
     // Save Data
-    const output = {
+    const currentProjectData = {
         name: `${TARGET_KEYWORD}-${formatDate(new Date()).replace(/[- :]/g, '').slice(0, 12)}`, // Format: keyword-202512272138
         createTime: formatDate(new Date()),
         data: collectedVideos
     };
 
-    fs.writeFileSync(DATA_FILE, JSON.stringify(output, null, 4), 'utf8');
-    console.log(`Saved ${collectedVideos.length} videos to ${DATA_FILE}`);
+    let allProjects = [];
+    if (fs.existsSync(DATA_FILE)) {
+        try {
+            const fileContent = fs.readFileSync(DATA_FILE, 'utf8');
+            const parsed = JSON.parse(fileContent);
+
+            // Backwards compatibility: if it's the old object format, wrap it in array
+            if (!Array.isArray(parsed)) {
+                allProjects = [parsed];
+            } else {
+                allProjects = parsed;
+            }
+        } catch (err) {
+            console.error('Error reading existing data, creating new file:', err.message);
+        }
+    }
+
+    allProjects.push(currentProjectData);
+
+    fs.writeFileSync(DATA_FILE, JSON.stringify(allProjects, null, 4), 'utf8');
+    console.log(`Saved project "${currentProjectData.name}" to ${DATA_FILE}`);
+    console.log(`Total projects stored: ${allProjects.length}`);
 
     await browser.close();
 })();
