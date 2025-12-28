@@ -5,7 +5,7 @@ const https = require('https');
 const axios = require('axios');
 
 // Configuration
-const TARGET_KEYWORD = 'gemini3';
+const TARGET_KEYWORD = 'github';
 const TARGET_COUNT = 100;
 const DATA_DIR = path.resolve(__dirname, '../dist');
 const IMAGES_DIR = path.join(DATA_DIR, 'images');
@@ -241,7 +241,7 @@ async function downloadImage(url, filepath) {
 
     // Save Data
     const output = {
-        name: `gemini3-${formatDate(new Date()).replace(/[- :]/g, '').slice(0, 12)}`, // Format: gemini3-202512272138
+        name: `${TARGET_KEYWORD}-${formatDate(new Date()).replace(/[- :]/g, '').slice(0, 12)}`, // Format: keyword-202512272138
         createTime: formatDate(new Date()),
         data: collectedVideos
     };
